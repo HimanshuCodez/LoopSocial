@@ -1,0 +1,32 @@
+export const brand = {
+  name: process.env.EXPO_PUBLIC_APP_NAME || 'LoopSocial',
+  tagline: 'Life happens in your loop.',
+  radius: { small: 12, medium: 20, large: 30 },
+  light: {
+    bg: '#F7F8F2',
+    card: '#FFFFFF',
+    text: '#182E28',
+    muted: '#64726A',
+    primary: '#205B49',
+    accent: '#D6EC8A',
+    line: '#E2E7DF',
+    soft: '#EAF1E6',
+    danger: '#AC3548',
+    onPrimary: '#FFFFFF',
+    overlay: '#102D26',
+  },
+  dark: {
+    bg: '#101C18',
+    card: '#192A23',
+    text: '#F3F6EC',
+    muted: '#AABBAE',
+    primary: '#BFE28F',
+    accent: '#D6EC8A',
+    line: '#304238',
+    soft: '#263E31',
+    danger: '#FF9BA7',
+    onPrimary: '#172A1C',
+    overlay: '#102D26',
+  },
+};
+export type ThemeColors = typeof brand.light;

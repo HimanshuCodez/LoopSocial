@@ -1,0 +1,48 @@
+project_id = "loopsocial"
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+[studio]
+enabled = true
+port = 54323
+[local_smtp]
+enabled = true
+port = 54324
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+[auth]
+enabled = true
+site_url = "loopsocial://auth/callback"
+additional_redirect_urls = ["loopsocial://auth/callback", "loopsocial://auth/reset"]
+jwt_expiry = 3600
+enable_signup = true
+minimum_password_length = 10
+[auth.email]
+enabled = true
+enable_confirmations = true
+double_confirm_changes = true
+[auth.email.template.confirmation]
+subject = "Verify your LoopSocial email"
+content_path = "./supabase/templates/confirmation.html"
+[auth.email.template.recovery]
+subject = "Reset your LoopSocial password"
+content_path = "./supabase/templates/recovery.html"
+[functions.media]
+verify_jwt = false
+[functions.firebase-session]
+verify_jwt = false
+[functions.delete-account]
+verify_jwt = false
+[functions.push]
+verify_jwt = false

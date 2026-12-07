@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "paths": { "npm:@supabase/supabase-js@2.120.0": ["./node_modules/@supabase/supabase-js"] }
+  },
+  "include": ["supabase/functions/**/*.ts", "backend/**/*.ts", "tests/functions-globals.d.ts"]
+}

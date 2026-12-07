@@ -1,0 +1,6 @@
+**
+!backend/
+!backend/**
+!supabase/
+!supabase/functions/
+!supabase/functions/**

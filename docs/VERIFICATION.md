@@ -1,0 +1,24 @@
+# Verification results
+
+Verified in this workspace:
+
+- Strict TypeScript checks for the app and Edge Functions: passed.
+- ESLint: passed.
+- Unit tests: 12 passed (receipts, cursors, deep links, media validation, offline queue, retries, account isolation).
+- PostgreSQL tests: 15 passed using the actual migrations and seed with RLS-enabled roles.
+- Android and iOS Metro/Hermes export: passed. These bundles are not installable native binaries.
+- Local Supabase startup: all five migrations and demo seed successfully applied in Docker.
+- Expo dependency compatibility check: passed.
+- Dependency audit after the scoped minimatch override: zero vulnerabilities reported during install.
+
+Live HTTP/Realtime integration test: passed using three independent authenticated clients, real Storage uploads, Edge Function byte validation and signing, Realtime read receipts, concurrent retry deduplication, private shared-post revocation, third-account denial, blocks and Story expiry. Total: 28 automated tests passed.
+
+Physical-device acceptance has not been performed. APK build submitted to the user's explicitly approved Expo account: `a7428c49-de82-4def-9f78-d9894c226ec3`. Its preview profile targets the local API at `http://192.168.1.10:54321`; the phone must share the computer's network and the local backend must remain running. Push credentials and hardware testing remain outstanding.
+
+Firebase update (1.0.1): signup, login, resend verification and password reset use project `chat-app-8df8a`. Typecheck and lint passed. All 14 unit tests passed, including project/issuer/subject checks, unverified and disabled account rejection, Google rejection, and identity mapping. Live disposable Firebase signup and deletion passed. The live Edge Function rejected the unverified Firebase ID token with HTTP 401. The internal Supabase account/session exchange also passed. A real verification email has not yet been received and opened on a device; hardware keyboard testing remains outstanding. Keyboard avoidance now wraps the bounded authentication scroll view on Android and iOS and scrolls the focused field above the keyboard.
+
+The replacement signed APK completed successfully: Expo build `a058f2ec-3681-442d-9a06-e7358b7fbc91`, version 1.0.1, Android versionCode 3. It uses the current Wi-Fi API address `http://192.168.1.10:54321`. The earlier build using the old address was canceled. Android Hermes export passed, and the live backend integration test passed again after the backend address change. Final lint, typecheck and all 14 unit tests passed after the deletion retry changes.
+
+Render and verification-screen update (source version 1.0.2): all 16 unit tests, lint, typecheck and Android Hermes export passed. The Render Docker image built successfully. Its live HTTP checks passed for health, rejected unauthenticated media/push requests, rejected an invalid Firebase ID token, and returned 404 for unknown routes. The full media/privacy/realtime integration test passed through the running Render container API with local disposable Supabase users. Expo config introspection confirmed the application and MainActivity labels reference the `LoopSocial` name string.
+
+The verification screen now opens Gmail and checks Firebase when returning to the app or pressing the explicit verification check. It displays success only when Firebase reports a verified email. Hardware Gmail/navigation/keyboard acceptance remains outstanding. The Render deployment and friends APK have not been released yet: hosted Render/Supabase connections and the existing hosted project's configuration are still required. See `docs/RENDER.md` for the deployment configuration and guarded APK build profile.

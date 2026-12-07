@@ -6,6 +6,7 @@ node_modules/
 # Expo
 .expo/
 dist/
+dist-firebase/
 web-build/
 expo-env.d.ts
 
@@ -32,6 +33,17 @@ yarn-error.*
 
 # local env files
 .env*.local
+.env
+.env.*
+!.env.example
+!supabase/.env.example
+.npm-cache/
+coverage/
+supabase/.temp/
+supabase/.branches/
+test-results/
+*.apk
+*.aab
 
 # typescript
 *.tsbuildinfo
