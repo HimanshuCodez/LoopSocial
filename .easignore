@@ -2,6 +2,7 @@ node_modules/
 .git/
 .expo/
 .npm-cache/
+.tools/
 dist/
 dist-firebase/
 test-results/

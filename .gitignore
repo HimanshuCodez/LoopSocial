@@ -38,6 +38,7 @@ yarn-error.*
 !.env.example
 !supabase/.env.example
 .npm-cache/
+.tools/
 coverage/
 supabase/.temp/
 supabase/.branches/

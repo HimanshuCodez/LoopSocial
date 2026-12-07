@@ -31,6 +31,19 @@
     },
     "production": {
       "autoIncrement": true
+    },
+    "friends": {
+      "distribution": "internal",
+      "autoIncrement": true,
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_APP_NAME": "LoopSocial",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://xkhnqpdldwtlzeomymhv.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhraG5xcGRsZHd0bHplb215bWh2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NDgwNTQsImV4cCI6MjExMjIyNDA1NH0.fHzHchcLGnWQCo4ZrVHUoqu8zENhRVWcaDp3ym39c9E",
+        "EXPO_PUBLIC_API_URL": "https://loopsocial-api.onrender.com"
+      }
     }
   },
   "submit": {

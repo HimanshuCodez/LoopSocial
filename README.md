@@ -1,6 +1,6 @@
 # LoopSocial
 
-The source includes a Render-ready application API, Firebase email verification with Gmail navigation, and a hosted APK configuration workflow. See [the Render deployment guide](docs/RENDER.md) for the required hosted Supabase data services and deployment steps. The existing 1.0.1 APK targets the local backend; the new friends release must be built after the hosted URLs are configured.
+The application API is deployed at [loopsocial-api.onrender.com](https://loopsocial-api.onrender.com/health), with hosted Supabase data services and Firebase email verification. The `friends` EAS profile uses public HTTPS endpoints. It includes Gmail navigation and verification checks when returning to the app. See [the Render deployment guide](docs/RENDER.md) for the deployment setup. Older APKs through version 1.0.1 target the local backend; use version 1.0.2 for the hosted release.
 
 ## Firebase email authentication
 
