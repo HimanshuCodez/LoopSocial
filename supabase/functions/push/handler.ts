@@ -1,11 +1,6 @@
 import { adminClient, endpoint, json } from '../_shared/http.ts';
+import { pushPayload, sendPushBatch, type PushNotice, type PushTicket } from '../_shared/push.ts';
 
-interface Ticket {
-  status: string;
-  id?: string;
-  message?: string;
-  details?: { error?: string };
-}
 export const handler = endpoint(async (request) => {
   const secret = Deno.env.get('PUSH_WORKER_SECRET');
   if (!secret || request.headers.get('x-worker-secret') !== secret)
@@ -19,92 +14,46 @@ export const handler = endpoint(async (request) => {
   let sent = 0;
   for (const job of jobs || []) {
     try {
-      const { data: notice } = await admin
-        .from('notifications')
-        .select('*')
-        .eq('id', job.notification_id)
-        .single();
-      if (!notice) continue;
-      const { data: preference } = await admin
-        .from('preferences')
-        .select('*')
-        .eq('user_id', notice.user_id)
-        .single();
-      const { data: blocked } = await admin
-        .from('blocks')
-        .select('blocker_id')
-        .or(
-          `and(blocker_id.eq.${notice.user_id},blocked_id.eq.${notice.actor_id}),and(blocker_id.eq.${notice.actor_id},blocked_id.eq.${notice.user_id})`,
-        );
-      const { data: muted } = await admin
-        .from('mutes')
-        .select('target_id')
-        .eq('user_id', notice.user_id)
-        .eq('target_id', notice.actor_id);
-      let allowed =
-        !notice.read_at &&
-        preference?.push_enabled &&
-        !blocked?.length &&
-        !muted?.length &&
-        (notice.kind === 'message' ? preference.message_enabled : preference.social_enabled);
-      if (notice.conversation_id) {
-        const { data: membership } = await admin
-          .from('memberships')
-          .select('muted,state,left_at')
-          .eq('conversation_id', notice.conversation_id)
-          .eq('user_id', notice.user_id)
-          .single();
-        allowed =
-          allowed &&
-          !!membership &&
-          !membership.muted &&
-          !membership.left_at &&
-          membership.state !== 'declined';
-      }
-      if (allowed) {
+      const { data: notice, error: contextError } = await admin.rpc('push_context', {
+        p_notification: job.notification_id,
+      });
+      if (contextError) throw contextError;
+      if (notice) {
         const { data: devices, error: devicesError } = await admin
           .from('device_tokens')
           .select('token')
           .eq('user_id', notice.user_id);
         if (devicesError) throw devicesError;
-        if (devices?.length) {
-          const payload = devices.map((device) => ({
-            to: device.token,
-            title: 'LoopSocial',
-            body:
-              notice.kind === 'message'
-                ? 'You have a new message or invitation.'
-                : 'There’s something new in your loop.',
-            channelId: 'messages',
-            data: {
-              notification_id: notice.id,
-              kind: notice.kind,
-              conversation_id: notice.conversation_id,
-              post_id: notice.post_id,
-              actor_id: notice.actor_id,
+        const { data: accepted, error: acceptedError } = await admin
+          .from('push_deliveries')
+          .select('token')
+          .eq('job_id', job.id);
+        if (acceptedError) throw acceptedError;
+        const delivered = new Set((accepted || []).map((device) => device.token));
+        const payload = (devices || [])
+          .filter((device) => !delivered.has(device.token))
+          .map((device) => pushPayload(notice as PushNotice, device.token));
+        for (let start = 0; start < payload.length; start += 100) {
+          await sendPushBatch(payload.slice(start, start + 100), {
+            headers,
+            fetcher: fetch,
+            remove: async (token) => {
+              const { error } = await admin.from('device_tokens').delete().eq('token', token);
+              if (error) throw error;
             },
-          }));
-          for (let start = 0; start < payload.length; start += 100) {
-            const batch = payload.slice(start, start + 100);
-            const response = await fetch('https://exp.host/--/api/v2/push/send', {
-              method: 'POST',
-              headers,
-              body: JSON.stringify(batch),
-            });
-            if (!response.ok) throw new Error(`Expo push HTTP ${response.status}`);
-            const result = (await response.json()) as { data?: Ticket[] };
-            if (!result.data || result.data.length !== batch.length)
-              throw new Error('Invalid Expo push response');
-            for (let index = 0; index < result.data.length; index++) {
-              const ticket = result.data[index]!;
-              const token = batch[index]!.to;
-              if (ticket.details?.error === 'DeviceNotRegistered')
-                await admin.from('device_tokens').delete().eq('token', token);
-              else if (ticket.status !== 'ok') throw new Error(ticket.message || 'Push rejected');
-              else if (ticket.id)
-                await admin.from('push_tickets').upsert({ ticket_id: ticket.id, token });
-            }
-          }
+            accepted: async (token, ticket) => {
+              if (ticket) {
+                const { error } = await admin
+                  .from('push_tickets')
+                  .upsert({ ticket_id: ticket, token });
+                if (error) throw error;
+              }
+              const { error } = await admin
+                .from('push_deliveries')
+                .upsert({ job_id: job.id, token, ticket_id: ticket });
+              if (error) throw error;
+            },
+          });
         }
       }
       const { error: finishError } = await admin
@@ -139,7 +88,7 @@ export const handler = endpoint(async (request) => {
       body: JSON.stringify({ ids: pending.map((ticket) => ticket.ticket_id) }),
     });
     if (response.ok) {
-      const result = (await response.json()) as { data?: Record<string, Ticket> };
+      const result = (await response.json()) as { data?: Record<string, PushTicket> };
       for (const ticket of pending) {
         const receipt = result.data?.[ticket.ticket_id];
         if (!receipt) continue;

@@ -13,6 +13,8 @@ render.yaml
 tests/
 docs/
 .env*
+*-firebase-adminsdk-*.json
+*service-account*.json
 *.apk
 *.aab
 android/

@@ -7,10 +7,17 @@ import { Button, Empty, ErrorBox, Loading, Page, T, go, useTask } from '../../co
 const descriptions = {
   like: 'appreciated your moment',
   comment: 'joined the conversation',
+  reply: 'replied to your comment',
   mention: 'mentioned you in a moment',
   follow: 'joined your loop',
   follow_request: 'wants to join your loop',
+  follow_accepted: 'accepted your follow request',
   message: 'sent you a message or invitation',
+  message_request: 'sent you a message request',
+  message_accepted: 'accepted your message request',
+  group_invite: 'invited you to a group',
+  group_joined: 'accepted your group invitation',
+  reaction: 'reacted to your message',
 };
 export default function Notifications() {
   const notifications = useNotifications();

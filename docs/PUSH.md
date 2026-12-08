@@ -1,0 +1,15 @@
+# Push notifications
+
+Supported activity: post/reel likes, comments, replies, mentions in posts/comments, followers, follow requests and acceptance, direct/group messages (including media), message requests and acceptance, group invitations and acceptance, and message reactions. Story views, typing indicators, saved posts and read receipts do not send pushes.
+
+The app asks once after sign-in whether to enable notifications. Permission can also be requested in Settings. Previously granted devices register automatically on sign-in, foreground, network reconnection and native-token rotation. Signing out unregisters the token and clears displayed notifications. The operating system remains authoritative if notifications are denied. Android has separate Messages and Social activity channels; account settings also offer global, social and messaging switches, and conversations can be muted.
+
+Notification taps open the relevant conversation, post, follow-request list or profile and mark the notification read. Pending notification responses are processed after login. Payloads carry the intended recipient ID so a foreground notification from a previous account does not display or navigate. An active conversation suppresses foreground alerts for that conversation. Message content and media URLs are excluded from lock-screen payloads.
+
+The database queues each event with stable message/comment identifiers. Duplicate replies to a post owner who is also the parent-comment author produce one notification. The dispatch worker rechecks permissions, preference switches, mutual blocks, mutes, current membership, private post visibility, deletion, withdrawn interactions, and read state. Already-read messages are suppressed. Accepted push tickets are recorded per device so a partial failure retries only remaining devices. Expo delivery receipts remove unregistered devices. Transport failures retain exponential-backoff retries; external push transport remains at-least-once across an exceptional process crash between provider acceptance and recording a ticket.
+
+Android uses Firebase project `chat-app-8df8a` and Android package `com.loopsocial.app`. Its public `google-services.json` is included in the native build. A dedicated `loopsocial-push` service account has the Firebase Cloud Messaging API Admin role and its key is assigned to Expo FCM v1 credentials. Private key material belongs only in protected deployment tooling and Expo credentials, never in Git or the APK. iOS additionally requires APNs credentials in Expo and an Apple developer setup before an iOS release can receive push.
+
+Checks include event/queue privacy tests with real PostgreSQL semantics, partial-ticket failure tests, unit payload tests, and hosted regression tests. Final delivery on a physical device must be confirmed after installing the new Android build and granting notifications.
+
+References: [Expo FCM credentials](https://docs.expo.dev/push-notifications/fcm-credentials/), [SDK 58 notifications](https://docs.expo.dev/versions/v58.0.0/sdk/notifications/), [push delivery receipts](https://docs.expo.dev/push-notifications/sending-notifications/).

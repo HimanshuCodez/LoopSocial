@@ -89,8 +89,8 @@ export default function Settings() {
             {(
               [
                 ['Push notifications', 'push_enabled'],
-                ['Likes, comments and follows', 'social_enabled'],
-                ['Message notifications', 'message_enabled'],
+                ['Likes, replies, mentions and follows', 'social_enabled'],
+                ['Messages, requests and groups', 'message_enabled'],
               ] as const
             ).map(([label, key]) => (
               <View key={key} style={{ flexDirection: 'row', alignItems: 'center' }}>

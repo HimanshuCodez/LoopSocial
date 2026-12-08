@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "609818788253",
+    "project_id": "chat-app-8df8a",
+    "storage_bucket": "chat-app-8df8a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:609818788253:android:90dc9b10fd3dbf06bbaf74",
+        "android_client_info": {
+          "package_name": "com.loopsocial.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDEVAMInRJVqdqmmnMuYxw5lJxrSicXUVs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

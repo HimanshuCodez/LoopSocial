@@ -107,7 +107,20 @@ export interface Comment {
 }
 export interface Notice {
   id: string;
-  kind: 'like' | 'comment' | 'mention' | 'follow' | 'follow_request' | 'message';
+  kind:
+    | 'like'
+    | 'comment'
+    | 'reply'
+    | 'mention'
+    | 'follow'
+    | 'follow_request'
+    | 'follow_accepted'
+    | 'message'
+    | 'message_request'
+    | 'message_accepted'
+    | 'group_invite'
+    | 'group_joined'
+    | 'reaction';
   actor_id: string;
   actor: Profile | null;
   post_id: string | null;
