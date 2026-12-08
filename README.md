@@ -2,6 +2,8 @@
 
 The application API is deployed at [loopsocial-api.onrender.com](https://loopsocial-api.onrender.com/health), with hosted Supabase data services and Firebase email verification. The `friends` EAS profile uses public HTTPS endpoints. It includes Gmail navigation and verification checks when returning to the app. See [the Render deployment guide](docs/RENDER.md) for the deployment setup. Older APKs through version 1.0.1 target the local backend; use version 1.0.2 for the hosted release.
 
+Download the hosted Android release: [LoopSocial.apk](https://loopsocial-api.onrender.com/downloads/LoopSocial.apk), version 1.0.2 (build 4). Install it, create or sign into your Firebase account, and complete email verification. The computer and local Supabase containers are no longer required. APK SHA-256: `003D478F79AEB079EE8592E2B10F5681880028C82BBD15D9FED1B3D81AC7FF22`.
+
 ## Firebase email authentication
 
 The mobile sign-up, sign-in, resend-verification and password-reset flows now use Firebase Authentication in project `chat-app-8df8a`. Enable the Email/Password provider in Firebase Console. Verification and reset links use Firebase's hosted browser handler: complete the action in the browser, then return to LoopSocial and sign in. Firebase sends these messages directly; Brevo is not required. Its sending quotas and spam filtering still apply.
