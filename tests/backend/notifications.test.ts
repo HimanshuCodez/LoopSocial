@@ -152,3 +152,40 @@ test('events retain the exact message and comment IDs when creation timestamps t
   );
   assert.deepEqual(new Set(comments.rows.map((row) => row.comment_id)), new Set([high, low]));
 });
+
+test('dispatch wakes once per transaction and a network outage preserves both the action and queued job', async () => {
+  await db.exec(`create schema vault; create schema net;
+    create table vault.decrypted_secrets(name text, decrypted_secret text);
+    insert into vault.decrypted_secrets values('loopsocial_worker_url','https://worker.example/push'),('loopsocial_worker_secret','test-worker-secret');
+    create table net.calls(url text);
+    create function net.http_post(url text,headers jsonb,body jsonb,timeout_milliseconds integer) returns bigint language plpgsql as $$
+    begin insert into net.calls values(url); return 1; end $$;`);
+  const a = await user(db),
+    b = await user(db);
+  const p = await post(db, b);
+  await asUser(db, a, "select add_comment($1,$3,'One'),add_comment($2,$3,'Two')", [
+    randomUUID(),
+    randomUUID(),
+    p.id,
+  ]);
+  assert.equal(
+    (await db.query<{ count: number }>('select count(*)::integer as count from net.calls')).rows[0]!
+      .count,
+    1,
+  );
+  await db.exec(
+    `create or replace function net.http_post(url text,headers jsonb,body jsonb,timeout_milliseconds integer) returns bigint language plpgsql as $$ begin raise exception 'Network unavailable'; end $$;`,
+  );
+  const c = await user(db);
+  await asUser(db, a, "select social_action('follow',$1)", [c]);
+  assert.equal((await notices(c, 'follow')).length, 1);
+  assert.equal(
+    (
+      await db.query<{ count: number }>(
+        "select count(*)::integer as count from push_jobs j join notifications n on n.id=j.notification_id where n.user_id=$1 and n.kind='follow' and j.sent_at is null",
+        [c],
+      )
+    ).rows[0]!.count,
+    1,
+  );
+});
