@@ -2,7 +2,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import type { PGlite } from '@electric-sql/pglite';
-import { asUser, database, post, user } from './harness';
+import { asUser, database, direct, post, user } from './harness';
 let db: PGlite;
 before(async () => {
   db = await database();
@@ -121,4 +121,34 @@ test('service-role dispatch rechecks blocks, preferences, revoked private posts 
   assert.equal(await context(comment.id), null);
   await assert.rejects(asUser(db, a, 'select push_context($1)', [message.id]), /permission denied/);
   await assert.rejects(asUser(db, a, 'select * from push_deliveries'), /permission denied/);
+});
+
+test('events retain the exact message and comment IDs when creation timestamps tie', async () => {
+  const a = await user(db),
+    b = await user(db);
+  const cid = await direct(db, a, b);
+  const high = 'ffffffff-ffff-4fff-8fff-fffffffffff1';
+  const low = '11111111-1111-4111-8111-111111111111';
+  await asUser(
+    db,
+    a,
+    "select send_message($1,$3,'text','First'),send_message($2,$3,'text','Second')",
+    [high, low, cid],
+  );
+  const messages = await db.query<{ message_id: string }>(
+    "select message_id from notifications where conversation_id=$1 and user_id=$2 and kind='message'",
+    [cid, b],
+  );
+  assert.deepEqual(new Set(messages.rows.map((row) => row.message_id)), new Set([high, low]));
+  const p = await post(db, b);
+  await asUser(db, a, "select add_comment($1,$3,'First'),add_comment($2,$3,'Second')", [
+    high,
+    low,
+    p.id,
+  ]);
+  const comments = await db.query<{ comment_id: string }>(
+    "select comment_id from notifications where post_id=$1 and user_id=$2 and kind='comment'",
+    [p.id, b],
+  );
+  assert.deepEqual(new Set(comments.rows.map((row) => row.comment_id)), new Set([high, low]));
 });

@@ -30,3 +30,11 @@ The full live integration test passed against the public Render API and hosted S
 Friends APK build completed successfully and downloaded as `LoopSocial-1.0.2.apk` and `LoopSocial.apk` (105,096,293 bytes). ZIP integrity checks confirmed the Android manifest and compiled classes. SHA-256: `003D478F79AEB079EE8592E2B10F5681880028C82BBD15D9FED1B3D81AC7FF22`. The Render download setting was updated to the new Expo artifact and a release deployment was started to serve it as `/downloads/LoopSocial.apk`.
 
 The release deployment completed. The public download returned HTTP 200, `Content-Disposition: attachment; filename="LoopSocial.apk"`, and Android ZIP bytes. Public download: `https://loopsocial-api.onrender.com/downloads/LoopSocial.apk`.
+
+Push update (version 1.0.3, Android build 5): extended notifications to replies, comment mentions, accepted follow requests, message requests and acceptance, group invitations and acceptance, and message reactions. Existing post/reel likes, comments, followers and messages remain supported. Permission onboarding, foreground/reconnect/token-rotation registration, account-aware taps, badge synchronization, active-chat suppression, and separate Android channels were added. Messages remain private in lock-screen payloads.
+
+Both notification migrations were applied to hosted Supabase and the updated worker is live on Render. Checks passed: 19 unit tests, 19 PostgreSQL tests, one full hosted integration test, lint, typecheck and Android Hermes export. The new exact-source test covers two messages/comments with identical creation timestamps. The worker's authenticated endpoint returned successfully after deployment.
+
+Registered Firebase Android app `1:609818788253:android:90dc9b10fd3dbf06bbaf74` for `com.loopsocial.app`. Firebase messaging APIs are enabled. The dedicated `loopsocial-push` sender has the FCM API Admin role; its private key is assigned to Expo FCM v1 credentials and is excluded from Git and APK uploads. Google accepted an authenticated FCM validation-only request, with no notification delivered. Real phone delivery remains to be confirmed after installing build 5 and allowing notifications.
+
+Push-enabled APK build: `30720382-e5fb-499a-b947-9d4269bc9ef8`. Automatic publication will replace the public download only after a successful build and download verification.
