@@ -2,7 +2,9 @@
 
 The application API is deployed at [loopsocial-api.onrender.com](https://loopsocial-api.onrender.com/health), with hosted Supabase data services and Firebase email verification. The `friends` EAS profile uses public HTTPS endpoints. It includes Gmail navigation and verification checks when returning to the app. See [the Render deployment guide](docs/RENDER.md) for the deployment setup. Older APKs through version 1.0.1 target the local backend; use version 1.0.2 for the hosted release.
 
-Download the hosted Android release: [LoopSocial.apk](https://loopsocial-api.onrender.com/downloads/LoopSocial.apk), version 1.0.2 (build 4). Install it, create or sign into your Firebase account, and complete email verification. The computer and local Supabase containers are no longer required. APK SHA-256: `003D478F79AEB079EE8592E2B10F5681880028C82BBD15D9FED1B3D81AC7FF22`.
+Download the hosted Android release: [LoopSocial.apk](https://loopsocial-api.onrender.com/downloads/LoopSocial.apk), version 1.0.3 (build 5). Install it, create or sign into your Firebase account, complete email verification, and allow notifications. The computer and local Supabase containers are no longer required. APK SHA-256: `4fc549959eb002b36d971a9ed16fba0a16645efa8920912184d131ef813350c1`.
+
+Push notifications cover messages, requests, group invitations, likes, comments, replies, mentions, followers, accepted requests and message reactions. They respect account switches, conversation mutes, blocks, privacy and read state. See [push setup and verification](docs/PUSH.md). Android FCM credentials are configured; physical-device delivery should be checked after granting permission.
 
 ## Firebase email authentication
 
