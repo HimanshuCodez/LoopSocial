@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import { Camera, ImagePlus, X } from 'lucide-react-native';
@@ -17,7 +17,9 @@ import {
   replace,
   useTask,
 } from '../../../components/ui';
-import { Video } from '../../../components/Media';
+import { Photo, Video } from '../../../components/Media';
+import { MediaCarousel } from '../../../components/MediaCarousel';
+import { mediaAspectRatio } from '../../../lib/mediaLayout';
 import type { PickedMedia } from '../../../types';
 export default function Create() {
   const params = useLocalSearchParams<{ kind?: string }>();
@@ -86,44 +88,53 @@ export default function Create() {
         ))}
       </View>
       {items.length ? (
-        <ScrollView
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          style={{ borderRadius: 24 }}
-          contentContainerStyle={{ gap: 12 }}
-        >
-          {items.map((item) => (
-            <View key={item.id} style={{ width: 280, borderRadius: 24, overflow: 'hidden' }}>
-              {item.mime.startsWith('video') ? (
-                <Video uri={item.uri} height={340} />
-              ) : (
-                <Image source={{ uri: item.uri }} style={{ width: 280, height: 340 }} />
-              )}
-              <View
-                style={{
-                  position: 'absolute',
-                  top: 8,
-                  right: 8,
-                  backgroundColor: colors.card,
-                  borderRadius: 14,
-                }}
-              >
-                <IconButton
-                  label="Remove selected media"
-                  onPress={() => {
-                    if (!busy) {
-                      setItems(items.filter((entry) => entry.id !== item.id));
-                      setId(Crypto.randomUUID());
-                    }
+        <View style={{ borderRadius: 24, overflow: 'hidden' }}>
+          <MediaCarousel
+            key={items.map((item) => item.id).join(',')}
+            items={items}
+            aspectRatio={(item) => mediaAspectRatio(item.width, item.height)}
+            renderItem={(item, _index, height, onAspectRatio) => (
+              <>
+                {item.mime.startsWith('video') ? (
+                  <Video
+                    uri={item.uri}
+                    height={height}
+                    aspectRatio={mediaAspectRatio(item.width, item.height)}
+                    onAspectRatio={onAspectRatio}
+                  />
+                ) : (
+                  <Photo
+                    uri={item.uri}
+                    height={height}
+                    aspectRatio={mediaAspectRatio(item.width, item.height)}
+                    onAspectRatio={onAspectRatio}
+                  />
+                )}
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: 8,
+                    right: 8,
+                    backgroundColor: colors.card,
+                    borderRadius: 14,
                   }}
                 >
-                  <X size={20} color={colors.text} />
-                </IconButton>
-              </View>
-            </View>
-          ))}
-        </ScrollView>
+                  <IconButton
+                    label="Remove selected media"
+                    onPress={() => {
+                      if (!busy) {
+                        setItems(items.filter((entry) => entry.id !== item.id));
+                        setId(Crypto.randomUUID());
+                      }
+                    }}
+                  >
+                    <X size={20} color={colors.text} />
+                  </IconButton>
+                </View>
+              </>
+            )}
+          />
+        </View>
       ) : (
         <Empty
           title="What's your point of view?"

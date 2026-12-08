@@ -17,7 +17,7 @@ const config: ExpoConfig = {
   owner: 'himanshu55',
   slug: 'loopsocial',
   scheme: 'loopsocial',
-  version: '1.0.3',
+  version: '1.0.4',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   icon: './assets/icon.png',

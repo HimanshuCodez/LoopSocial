@@ -1,5 +1,9 @@
 # Verification results
 
+For camera videos, picker dimensions retain the display orientation. Remote videos use a small decoded frame to account for rotation metadata that may be absent from the exposed video-track dimensions. If that frame cannot be decoded, the video still uses contain sizing. The measurement is reused across signed-URL refreshes while mounted.
+
+Media sizing update (source version 1.0.4): upload previews and feed carousels use the current item's intrinsic aspect ratio, measured against the actual container width. Extremely tall items fit within 75% of the viewport height. Shared photo and video renderers use contain sizing, including fixed Story, Reel, chat and grid layouts. Image normalization retains the output image dimensions; the picker explicitly disables cropping. No database migration is required, and existing uploads use dimensions from the image loader or video track. Lint, app/edge typechecking and all 22 unit tests passed, including landscape, portrait, square, panoramic, tall and missing-metadata layout cases. Physical-device visual checks remain outstanding.
+
 Verified in this workspace:
 
 - Strict TypeScript checks for the app and Edge Functions: passed.

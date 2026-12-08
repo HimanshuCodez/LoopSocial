@@ -15,6 +15,7 @@ export async function pickMedia(camera = false, multiple = false): Promise<Picke
       throw new Error('Allow camera access in your device settings to capture a moment.');
   }
   const options: ImagePicker.ImagePickerOptions = {
+    allowsEditing: false,
     mediaTypes: ['images', 'videos'],
     allowsMultipleSelection: multiple && !camera,
     selectionLimit: 10,
@@ -28,6 +29,8 @@ export async function pickMedia(camera = false, multiple = false): Promise<Picke
   return Promise.all(
     result.assets.map(async (asset) => {
       let uri = asset.uri;
+      let width = asset.width;
+      let height = asset.height;
       let mime = asset.mimeType || (asset.type === 'video' ? 'video/mp4' : 'image/jpeg');
       if (asset.type !== 'video') {
         const context = ImageManipulator.manipulate(uri);
@@ -35,13 +38,15 @@ export async function pickMedia(camera = false, multiple = false): Promise<Picke
         const rendered = await context.renderAsync();
         const image = await rendered.saveAsync({ compress: 0.85, format: SaveFormat.JPEG });
         uri = image.uri;
+        width = image.width;
+        height = image.height;
         mime = 'image/jpeg';
       }
       const bytes =
         Platform.OS === 'web' ? (await (await fetch(uri)).blob()).size : await fileSize(uri);
       const duration = asset.duration ? Math.round(asset.duration) : null;
       validateMedia(mime, bytes, duration);
-      return { id: Crypto.randomUUID(), uri, mime, bytes, duration };
+      return { id: Crypto.randomUUID(), uri, mime, bytes, duration, width, height };
     }),
   );
 }

@@ -13,6 +13,7 @@ import { useAction, useInbox } from '../hooks/data';
 import { timeAgo } from '../lib/domain';
 import { enqueue } from '../lib/outbox';
 import { Avatar, MediaView } from './Media';
+import { MediaCarousel } from './MediaCarousel';
 import { Button, Empty, ErrorBox, IconButton, T, confirm, go, useTask } from './ui';
 import type { Post } from '../types';
 
@@ -173,12 +174,16 @@ export function PostCard({
           )}
         </View>
       )}
-      <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}>
-        {post.media.map((item, index) => (
-          <View key={item.id} style={{ width: cardWidth }}>
+      <MediaCarousel
+        key={post.media.map((item) => item.id).join(',')}
+        items={post.media}
+        height={mediaHeight}
+        renderItem={(item, index, height, onAspectRatio) => (
+          <>
             <MediaView
               media={item}
-              height={mediaHeight || cardWidth * 1.05}
+              height={height}
+              onAspectRatio={onAspectRatio}
               active={active && index === 0}
             />
             {post.media.length > 1 && (
@@ -198,9 +203,9 @@ export function PostCard({
                 </T>
               </View>
             )}
-          </View>
-        ))}
-      </ScrollView>
+          </>
+        )}
+      />
       <View style={{ padding: 14, paddingTop: 8, gap: 6 }}>
         <View style={{ flexDirection: 'row', gap: 5 }}>
           <IconButton

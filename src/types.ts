@@ -135,6 +135,8 @@ export interface Preferences {
   message_enabled: boolean;
 }
 export interface PickedMedia {
+  width?: number;
+  height?: number;
   uri: string;
   mime: string;
   bytes: number;

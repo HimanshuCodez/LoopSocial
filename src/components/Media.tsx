@@ -1,24 +1,59 @@
-import { useEffect, useState } from 'react';
-import { AppState, Image, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AppState, Image, Platform, View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useFocused } from '../hooks/useFocused';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Play, Pause, Volume2, VolumeX } from 'lucide-react-native';
 import { signedMedia } from '../lib/media';
+import { mediaAspectRatio } from '../lib/mediaLayout';
 import { useApp } from '../providers/AppProvider';
 import { Button, IconButton, T } from './ui';
 import type { Media, Profile } from '../types';
 
+interface MediaSizing {
+  height?: number;
+  aspectRatio?: number;
+  onAspectRatio?: (ratio: number) => void;
+}
+
+export function Photo({ uri, height, aspectRatio, onAspectRatio }: { uri: string } & MediaSizing) {
+  const { colors } = useApp();
+  const [size, setSize] = useState<{ uri: string; ratio: number }>();
+  const ratio = (size?.uri === uri ? size.ratio : undefined) ?? aspectRatio ?? 1;
+  return (
+    <Image
+      accessibilityLabel="Shared photo"
+      source={{ uri }}
+      style={{
+        width: '100%',
+        ...(height === undefined ? { aspectRatio: ratio } : { height }),
+        backgroundColor: colors.soft,
+      }}
+      resizeMode="contain"
+      onLoad={({ nativeEvent: { source } }) => {
+        const loadedRatio = mediaAspectRatio(source.width, source.height);
+        if (loadedRatio) {
+          setSize({ uri, ratio: loadedRatio });
+          onAspectRatio?.(loadedRatio);
+        }
+      }}
+    />
+  );
+}
+
 export function Video({
   uri,
   active = false,
-  height = 360,
+  height,
   mute = true,
-}: {
+  aspectRatio,
+  onAspectRatio,
+  mediaId,
+}: MediaSizing & {
   uri: string;
+  mediaId?: string;
   active?: boolean;
-  height?: number;
   mute?: boolean;
 }) {
   const focused = useFocused();
@@ -27,6 +62,70 @@ export function Video({
     instance.muted = mute;
   });
   const [muted, setMuted] = useState(mute);
+  const [size, setSize] = useState<{ uri: string; ratio: number }>();
+  const displaySize = useRef<{ id: string; ratio: number } | undefined>(undefined);
+  const needsMeasurement = height === undefined || !!onAspectRatio;
+  const ratio = (size?.uri === uri ? size.ratio : undefined) ?? aspectRatio ?? 1;
+  useEffect(() => {
+    let canceled = false;
+    let measuring = false;
+    const id = mediaId ?? uri;
+    const reportSize = (size?: { width: number; height: number }) => {
+      const loadedRatio =
+        aspectRatio ??
+        (displaySize.current?.id === id ? displaySize.current.ratio : undefined) ??
+        mediaAspectRatio(size?.width, size?.height);
+      if (loadedRatio) {
+        setSize((current) =>
+          current?.uri === uri && current.ratio === loadedRatio
+            ? current
+            : { uri, ratio: loadedRatio },
+        );
+        onAspectRatio?.(loadedRatio);
+      }
+    };
+    const measureDisplay = () => {
+      if (
+        Platform.OS === 'web' ||
+        aspectRatio ||
+        displaySize.current?.id === id ||
+        measuring ||
+        !needsMeasurement
+      )
+        return;
+      measuring = true;
+      // Track sizes may describe the encoded frame before the camera's rotation transform.
+      // Decode one small frame to determine the displayed proportions.
+      void player
+        .generateThumbnailsAsync(0, { maxWidth: 320, maxHeight: 320 })
+        .then((frames) => {
+          if (canceled) return;
+          const frame = frames[0];
+          const ratio = mediaAspectRatio(frame?.width, frame?.height);
+          if (ratio) {
+            displaySize.current = { id, ratio };
+            reportSize();
+          }
+        })
+        .catch(() => {
+          /* Track dimensions and contain sizing remain available if decoding fails. */
+        });
+    };
+    const loaded = player.addListener('sourceLoad', ({ availableVideoTracks }) => {
+      reportSize(availableVideoTracks[0]?.size);
+      measureDisplay();
+    });
+    const changed = player.addListener('videoTrackChange', ({ videoTrack }) =>
+      reportSize(videoTrack?.size),
+    );
+    reportSize(player.videoTrack?.size ?? player.availableVideoTracks[0]?.size);
+    if (player.status === 'readyToPlay') measureDisplay();
+    return () => {
+      canceled = true;
+      loaded.remove();
+      changed.remove();
+    };
+  }, [player, uri, mediaId, aspectRatio, needsMeasurement, onAspectRatio]);
   useEffect(() => {
     // Expo Video exposes a mutable native player; this is its documented imperative API.
     // eslint-disable-next-line react-hooks/immutability
@@ -45,8 +144,19 @@ export function Video({
     };
   }, [player, active, focused]);
   return (
-    <View style={{ height, width: '100%', backgroundColor: '#10221B' }}>
-      <VideoView player={player} style={{ flex: 1 }} contentFit="cover" nativeControls={!active} />
+    <View
+      style={{
+        width: '100%',
+        ...(height === undefined ? { aspectRatio: ratio } : { height }),
+        backgroundColor: '#10221B',
+      }}
+    >
+      <VideoView
+        player={player}
+        style={{ flex: 1 }}
+        contentFit="contain"
+        nativeControls={!active}
+      />
       <View
         style={{
           position: 'absolute',
@@ -98,11 +208,11 @@ function Voice({ uri }: { uri: string }) {
 }
 export function MediaView({
   media,
-  height = 340,
+  height,
   active = false,
-}: {
+  onAspectRatio,
+}: MediaSizing & {
   media: Media;
-  height?: number;
   active?: boolean;
 }) {
   const focused = useFocused();
@@ -120,7 +230,11 @@ export function MediaView({
     return (
       <View
         style={{
-          height: media.mime.startsWith('audio') ? 64 : height,
+          ...(media.mime.startsWith('audio')
+            ? { height: 64 }
+            : height === undefined
+              ? { aspectRatio: 1 }
+              : { height }),
           backgroundColor: colors.soft,
           justifyContent: 'center',
           alignItems: 'center',
@@ -134,16 +248,17 @@ export function MediaView({
       </View>
     );
   if (media.mime.startsWith('video'))
-    return <Video uri={query.data} height={height} active={active} />;
+    return (
+      <Video
+        uri={query.data}
+        mediaId={media.id}
+        height={height}
+        active={active}
+        onAspectRatio={onAspectRatio}
+      />
+    );
   if (media.mime.startsWith('audio')) return <Voice uri={query.data} />;
-  return (
-    <Image
-      accessibilityLabel="Shared photo"
-      source={{ uri: query.data }}
-      style={{ height, width: '100%', backgroundColor: colors.soft }}
-      resizeMode="cover"
-    />
-  );
+  return <Photo uri={query.data} height={height} onAspectRatio={onAspectRatio} />;
 }
 export function Avatar({
   profile,
