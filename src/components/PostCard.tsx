@@ -194,7 +194,7 @@ export function PostCard({
                   right: 12,
                   paddingHorizontal: 10,
                   paddingVertical: 5,
-                  backgroundColor: '#102D26B0',
+                  backgroundColor: '#19142BB0',
                   borderRadius: 12,
                 }}
               >

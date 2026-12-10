@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from '../providers/AppProvider';
 import { PushListener } from '../components/PushListener';
 function Navigation() {
@@ -21,7 +21,7 @@ function Navigation() {
 }
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <AppProvider>
         <Navigation />
       </AppProvider>

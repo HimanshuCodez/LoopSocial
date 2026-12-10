@@ -8,16 +8,21 @@ import { invokeBackend } from './backend';
 import { validateMedia } from './domain';
 import type { Media, PickedMedia } from '../types';
 
-export async function pickMedia(camera = false, multiple = false): Promise<PickedMedia[]> {
+export async function pickMedia(
+  camera = false,
+  multiple = false,
+  purpose: 'media' | 'avatar' = 'media',
+): Promise<PickedMedia[]> {
   if (camera) {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted)
       throw new Error('Allow camera access in your device settings to capture a moment.');
   }
   const options: ImagePicker.ImagePickerOptions = {
-    allowsEditing: false,
-    mediaTypes: ['images', 'videos'],
-    allowsMultipleSelection: multiple && !camera,
+    allowsEditing: purpose === 'avatar',
+    aspect: purpose === 'avatar' ? [1, 1] : undefined,
+    mediaTypes: purpose === 'avatar' ? ['images'] : ['images', 'videos'],
+    allowsMultipleSelection: purpose !== 'avatar' && multiple && !camera,
     selectionLimit: 10,
     quality: 0.85,
     videoMaxDuration: 60,
@@ -34,7 +39,8 @@ export async function pickMedia(camera = false, multiple = false): Promise<Picke
       let mime = asset.mimeType || (asset.type === 'video' ? 'video/mp4' : 'image/jpeg');
       if (asset.type !== 'video') {
         const context = ImageManipulator.manipulate(uri);
-        if (asset.width > 2048) context.resize({ width: 2048 });
+        const maxWidth = purpose === 'avatar' ? 1024 : 2048;
+        if (asset.width > maxWidth) context.resize({ width: maxWidth });
         const rendered = await context.renderAsync();
         const image = await rendered.saveAsync({ compress: 0.85, format: SaveFormat.JPEG });
         uri = image.uri;

@@ -51,7 +51,11 @@ export default function Home() {
           <>
             <View style={{ flexDirection: 'row', padding: 22, alignItems: 'center', gap: 10 }}>
               <LoopMark size={36} />
-              <T size={24} weight="800" style={{ letterSpacing: -1, flex: 1 }}>
+              <T
+                size={24}
+                weight="800"
+                style={{ letterSpacing: -1, flex: 1, color: colors.primary }}
+              >
                 {brand.name}
               </T>
               <IconButton
@@ -69,14 +73,6 @@ export default function Home() {
                 <MessageCircle size={23} color={colors.text} />
               </IconButton>
             </View>
-            <View style={{ paddingHorizontal: 22, paddingBottom: 22 }}>
-              <T muted size={11} weight="700" style={{ letterSpacing: 2 }}>
-                YOUR DAILY DOSE OF CONNECTION
-              </T>
-              <T size={30} weight="800" style={{ letterSpacing: -1, marginTop: 4 }}>
-                In the loop.
-              </T>
-            </View>
             {profile.data?.username.startsWith('u_') && (
               <Pressable
                 onPress={() => go('/edit-profile')}
@@ -91,14 +87,14 @@ export default function Home() {
                 }}
               >
                 <View style={{ flex: 1 }}>
-                  <T weight="700" style={{ color: '#182E28' }}>
+                  <T weight="700" style={{ color: colors.onAccent }}>
                     Make yourself at home.
                   </T>
-                  <T size={12} style={{ color: '#314D35' }}>
+                  <T size={12} style={{ color: colors.onAccent }}>
                     Add your name, username and a photo.
                   </T>
                 </View>
-                <ArrowUpRight color="#182E28" />
+                <ArrowUpRight color={colors.onAccent} />
               </Pressable>
             )}
             <ScrollView

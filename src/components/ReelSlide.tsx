@@ -11,10 +11,14 @@ export function ReelSlide({
   post,
   active,
   height,
+  muted,
+  onMuteChange,
 }: {
   post: Post;
   active: boolean;
   height: number;
+  muted: boolean;
+  onMuteChange: (muted: boolean) => void;
 }) {
   const action = useAction();
   const { run } = useTask();
@@ -22,13 +26,21 @@ export function ReelSlide({
   const mutate = (p_action: string) =>
     void run(() => action.mutateAsync({ p_action, p_target: post.id }));
   return (
-    <View style={{ height, backgroundColor: '#102D26' }}>
-      {post.media[0] && (
-        <MediaView media={post.media[0]} height={height} active={active && !share} />
+    <View style={{ height, backgroundColor: '#19142B' }}>
+      {active && post.media[0] && (
+        <MediaView
+          media={post.media[0]}
+          height={height}
+          active={!share}
+          mute={muted}
+          onMuteChange={onMuteChange}
+          controls={false}
+          surfaceType="textureView"
+        />
       )}
       <LinearGradient
         pointerEvents="none"
-        colors={['transparent', '#071810EE']}
+        colors={['transparent', '#19142BEE']}
         style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 230 }}
       />
       <View style={{ position: 'absolute', bottom: 28, left: 22, right: 78, gap: 13 }}>
@@ -44,7 +56,7 @@ export function ReelSlide({
         <T numberOfLines={3} style={{ color: 'white' }}>
           {post.caption}
         </T>
-        <T size={11} style={{ color: '#D6EC8A' }}>
+        <T size={11} style={{ color: '#FFD1B6' }}>
           A moment in motion.
         </T>
       </View>
@@ -72,7 +84,7 @@ export function ReelSlide({
           label={post.saved ? 'Unsave Reel' : 'Save Reel'}
           onPress={() => mutate(post.saved ? 'unsave' : 'save')}
         >
-          <Bookmark color="white" fill={post.saved ? '#D6EC8A' : 'transparent'} size={27} />
+          <Bookmark color="white" fill={post.saved ? '#FFD1B6' : 'transparent'} size={27} />
         </IconButton>
       </View>
       {share && <SharePost post={post} close={() => setShare(false)} />}

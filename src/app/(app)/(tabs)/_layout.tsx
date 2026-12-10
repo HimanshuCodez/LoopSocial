@@ -1,23 +1,31 @@
 import { Tabs } from 'expo-router';
 import { Home, Compass, Plus, Clapperboard, UserRound } from 'lucide-react-native';
-import { View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../../../providers/AppProvider';
 export default function TabLayout() {
   const { colors } = useApp();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
+        tabBarHideOnKeyboard: true,
+        tabBarActiveBackgroundColor: colors.soft,
+        tabBarItemStyle: { borderRadius: 16, marginHorizontal: 3 },
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.line,
-          height: 82,
-          paddingTop: 10,
-          paddingBottom: 20,
+          height: 68 + insets.bottom,
+          paddingTop: 8,
+          paddingBottom: 8 + insets.bottom,
+          paddingLeft: insets.left + 4,
+          paddingRight: insets.right + 4,
+          elevation: 0,
         },
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '600', marginTop: 4 },
+        tabBarLabelStyle: { fontSize: 10, fontWeight: '700', marginTop: 3 },
       }}
     >
       <Tabs.Screen
@@ -36,18 +44,20 @@ export default function TabLayout() {
         options={{
           title: 'Create',
           tabBarIcon: () => (
-            <View
+            <LinearGradient
+              colors={[colors.primary, colors.primaryEnd]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
               style={{
                 width: 44,
                 height: 36,
                 borderRadius: 14,
-                backgroundColor: colors.primary,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
               <Plus color={colors.onPrimary} size={25} />
-            </View>
+            </LinearGradient>
           ),
         }}
       />

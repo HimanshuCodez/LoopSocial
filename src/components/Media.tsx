@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppState, Image, Platform, View } from 'react-native';
+import { ActivityIndicator, AppState, Image, Modal, Platform, Pressable, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEvent } from 'expo';
 import { useQuery } from '@tanstack/react-query';
 import { useFocused } from '../hooks/useFocused';
 import { useVideoPlayer, VideoView } from 'expo-video';
@@ -50,18 +52,26 @@ export function Video({
   aspectRatio,
   onAspectRatio,
   mediaId,
+  onMuteChange,
+  controls,
+  surfaceType = 'surfaceView',
 }: MediaSizing & {
   uri: string;
   mediaId?: string;
   active?: boolean;
   mute?: boolean;
+  onMuteChange?: (muted: boolean) => void;
+  controls?: boolean;
+  surfaceType?: 'surfaceView' | 'textureView';
 }) {
   const focused = useFocused();
   const player = useVideoPlayer(uri, (instance) => {
     instance.loop = true;
     instance.muted = mute;
   });
-  const [muted, setMuted] = useState(mute);
+  const [localMuted, setMuted] = useState(mute);
+  const muted = onMuteChange ? mute : localMuted;
+  const { status } = useEvent(player, 'statusChange', { status: player.status });
   const [size, setSize] = useState<{ uri: string; ratio: number }>();
   const displaySize = useRef<{ id: string; ratio: number } | undefined>(undefined);
   const needsMeasurement = height === undefined || !!onAspectRatio;
@@ -148,25 +158,62 @@ export function Video({
       style={{
         width: '100%',
         ...(height === undefined ? { aspectRatio: ratio } : { height }),
-        backgroundColor: '#10221B',
+        backgroundColor: '#19142B',
       }}
     >
       <VideoView
         player={player}
         style={{ flex: 1 }}
         contentFit="contain"
-        nativeControls={!active}
+        nativeControls={controls ?? !active}
+        surfaceType={surfaceType}
       />
+      {(status === 'loading' || status === 'idle') && (
+        <View
+          pointerEvents="none"
+          style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <ActivityIndicator color="white" />
+        </View>
+      )}
+      {status === 'error' && (
+        <View
+          style={{
+            position: 'absolute',
+            inset: 0,
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+          }}
+        >
+          <T style={{ color: 'white' }}>This video could not load.</T>
+          <Button
+            title="Retry video"
+            compact
+            onPress={() =>
+              void player
+                .replaceAsync(uri)
+                .then(() => {
+                  if (active && focused && AppState.currentState === 'active') player.play();
+                })
+                .catch(() => {})
+            }
+          />
+        </View>
+      )}
       <View
         style={{
           position: 'absolute',
           top: 12,
           right: 12,
-          backgroundColor: '#142B26AA',
+          backgroundColor: '#19142BAA',
           borderRadius: 20,
         }}
       >
-        <IconButton label={muted ? 'Unmute video' : 'Mute video'} onPress={() => setMuted(!muted)}>
+        <IconButton
+          label={muted ? 'Unmute video' : 'Mute video'}
+          onPress={() => (onMuteChange ? onMuteChange(!muted) : setMuted(!muted))}
+        >
           {muted ? <VolumeX color="white" size={20} /> : <Volume2 color="white" size={20} />}
         </IconButton>
       </View>
@@ -211,9 +258,17 @@ export function MediaView({
   height,
   active = false,
   onAspectRatio,
+  mute = true,
+  onMuteChange,
+  controls,
+  surfaceType,
 }: MediaSizing & {
   media: Media;
   active?: boolean;
+  mute?: boolean;
+  onMuteChange?: (muted: boolean) => void;
+  controls?: boolean;
+  surfaceType?: 'surfaceView' | 'textureView';
 }) {
   const focused = useFocused();
   const { colors } = useApp();
@@ -255,6 +310,10 @@ export function MediaView({
         height={height}
         active={active}
         onAspectRatio={onAspectRatio}
+        mute={mute}
+        onMuteChange={onMuteChange}
+        controls={controls}
+        surfaceType={surfaceType}
       />
     );
   if (media.mime.startsWith('audio')) return <Voice uri={query.data} />;
@@ -264,50 +323,82 @@ export function Avatar({
   profile,
   size = 46,
   ring = false,
+  uri,
+  preview = false,
 }: {
   profile?: Pick<Profile, 'avatar_id' | 'display_name' | 'username'> | null;
   size?: number;
   ring?: boolean;
+  uri?: string;
+  preview?: boolean;
 }) {
   const { colors } = useApp();
+  const [open, setOpen] = useState(false);
   const query = useQuery({
     queryKey: ['media', profile?.avatar_id],
     queryFn: () => signedMedia(profile!.avatar_id!),
-    enabled: !!profile?.avatar_id,
+    enabled: !!profile?.avatar_id && !uri,
     staleTime: 30000,
     refetchInterval: 40000,
     gcTime: 0,
     retry: false,
   });
+  const photo = uri || (!query.isError ? query.data : undefined);
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size * 0.37,
-        padding: ring ? 3 : 0,
-        borderWidth: ring ? 2 : 0,
-        borderColor: colors.primary,
-      }}
-    >
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: colors.soft,
-          borderRadius: size * 0.31,
-          justifyContent: 'center',
-          alignItems: 'center',
-          overflow: 'hidden',
-        }}
+    <>
+      <Pressable
+        disabled={!preview || !photo}
+        accessibilityRole={preview ? 'button' : undefined}
+        accessibilityLabel={preview ? 'Preview profile photo' : undefined}
+        onPress={() => setOpen(true)}
       >
-        {query.data && !query.isError ? (
-          <Image source={{ uri: query.data }} style={{ width: '100%', height: '100%' }} />
-        ) : (
-          <T size={size * 0.34} weight="700">
-            {(profile?.display_name || profile?.username || '?').slice(0, 1).toUpperCase()}
-          </T>
-        )}
-      </View>
-    </View>
+        <View
+          style={{
+            width: size,
+            height: size,
+            borderRadius: size * 0.37,
+            padding: ring ? 3 : 0,
+            borderWidth: ring ? 2 : 0,
+            borderColor: colors.primary,
+          }}
+        >
+          <View
+            style={{
+              flex: 1,
+              backgroundColor: colors.soft,
+              borderRadius: size * 0.31,
+              justifyContent: 'center',
+              alignItems: 'center',
+              overflow: 'hidden',
+            }}
+          >
+            {photo ? (
+              <Image
+                source={{ uri: photo }}
+                resizeMode="contain"
+                style={{ width: '100%', height: '100%' }}
+              />
+            ) : (
+              <T size={size * 0.34} weight="700">
+                {(profile?.display_name || profile?.username || '?').slice(0, 1).toUpperCase()}
+              </T>
+            )}
+          </View>
+        </View>
+      </Pressable>
+      {open && photo && (
+        <Modal visible animationType="fade" onRequestClose={() => setOpen(false)}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg, padding: 18, gap: 16 }}>
+            <Button title="Close photo" secondary onPress={() => setOpen(false)} />
+            <Image
+              accessibilityLabel="Profile photo preview"
+              source={{ uri: photo }}
+              resizeMode="contain"
+              style={{ flex: 1, width: '100%' }}
+            />
+          </SafeAreaView>
+        </Modal>
+      )}
+    </>
   );
 }

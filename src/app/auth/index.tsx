@@ -107,7 +107,9 @@ export default function AuthScreen() {
   return (
     <Page scroll avoidKeyboard>
       <LinearGradient
-        colors={['#163F36', '#326B50']}
+        colors={[colors.primary, colors.primaryEnd]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
         style={{
           marginTop: 20,
           padding: 28,
@@ -119,7 +121,7 @@ export default function AuthScreen() {
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <LoopMark />
-          <T size={24} weight="800" style={{ color: '#F5F8E8', letterSpacing: -1 }}>
+          <T size={24} weight="800" style={{ color: colors.onPrimary, letterSpacing: -1 }}>
             {brand.name}
           </T>
         </View>
@@ -127,11 +129,11 @@ export default function AuthScreen() {
           <T
             size={39}
             weight="800"
-            style={{ color: '#F5F8E8', letterSpacing: -1.8, lineHeight: 44 }}
+            style={{ color: colors.onPrimary, letterSpacing: -1.8, lineHeight: 44 }}
           >
             A little closer.{'\n'}A little more you.
           </T>
-          <T style={{ color: '#D6EC8A', marginTop: 14 }}>{brand.tagline}</T>
+          <T style={{ color: colors.onPrimary, marginTop: 14 }}>{brand.tagline}</T>
         </View>
       </LinearGradient>
       <View style={{ gap: 16, marginTop: 28 }}>

@@ -62,7 +62,7 @@ export function ProfileScreen({ id, back = false }: { id: string; back?: boolean
           ListHeaderComponent={
             <View style={{ padding: 22, gap: 16 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
-                <Avatar profile={person} size={92} />
+                <Avatar profile={person} size={92} preview />
                 <View style={{ flex: 1 }}>
                   <T size={24} weight="800">
                     {person.display_name || person.username}

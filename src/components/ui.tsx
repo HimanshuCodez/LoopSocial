@@ -22,7 +22,8 @@ import {
   type StyleProp,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router, type Href } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router, useSegments, type Href } from 'expo-router';
 import { ArrowLeft, ArrowRight, RefreshCw, WifiOff } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useApp } from '../providers/AppProvider';
@@ -65,7 +66,10 @@ export function T({
 export function LoopMark({ size = 40 }: { size?: number }) {
   const { colors } = useApp();
   return (
-    <View
+    <LinearGradient
+      colors={[colors.primary, colors.primaryEnd]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
       style={{
         width: size,
         height: size,
@@ -85,7 +89,7 @@ export function LoopMark({ size = 40 }: { size?: number }) {
           strokeLinecap="round"
         />
       </Svg>
-    </View>
+    </LinearGradient>
   );
 }
 export function IconButton({
@@ -164,6 +168,7 @@ export function Button({
         paddingHorizontal: compact ? 14 : 22,
         paddingVertical: 12,
         borderRadius: 16,
+        overflow: 'hidden',
         backgroundColor: danger ? colors.danger : secondary ? colors.soft : colors.primary,
         alignItems: 'center',
         justifyContent: 'center',
@@ -172,6 +177,15 @@ export function Button({
         opacity: disabled || pressed ? 0.55 : 1,
       })}
     >
+      {!secondary && !danger && (
+        <LinearGradient
+          pointerEvents="none"
+          colors={[colors.primary, colors.primaryEnd]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ position: 'absolute', inset: 0 }}
+        />
+      )}
       {loading ? (
         <ActivityIndicator color={foreground} />
       ) : (
@@ -234,6 +248,8 @@ export function Page({
   style?: StyleProp<ViewStyle>;
 }>) {
   const { colors, online } = useApp();
+  const segments = useSegments();
+  const insideTabs = segments.some((segment) => segment === '(tabs)');
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const revealFocusedInput = () => {
     if (!avoidKeyboard || !Keyboard.isVisible()) return;
@@ -251,7 +267,7 @@ export function Page({
   return (
     <KeyboardAvoidingView enabled={avoidKeyboard} behavior="padding" style={{ flex: 1 }}>
       <SafeAreaView
-        edges={['top', 'left', 'right']}
+        edges={insideTabs ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
         style={{ flex: 1, backgroundColor: colors.bg }}
       >
         {!online && (
@@ -415,6 +431,27 @@ export function useTask() {
     }
   };
   return { busy, run };
+}
+export function useToast() {
+  const { colors } = useApp();
+  const [notice, setNotice] = useState<{ text: string }>();
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(undefined), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  return {
+    show: (text: string) => setNotice({ text }),
+    toast: notice ? (
+      <View
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        style={{ backgroundColor: colors.primary, borderRadius: 16, padding: 14 }}
+      >
+        <T style={{ color: colors.onPrimary }}>{notice.text}</T>
+      </View>
+    ) : null,
+  };
 }
 export function confirm(title: string, message: string, action: () => void) {
   Alert.alert(title, message, [

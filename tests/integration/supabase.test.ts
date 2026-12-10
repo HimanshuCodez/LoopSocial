@@ -102,6 +102,27 @@ test(
         if (finalized.error) throw finalized.error;
         return id;
       };
+      const avatar = await upload('avatar');
+      await call(a, 'update_avatar', { p_avatar: avatar });
+      const updated = await call<{ avatar_id: string; display_name: string; is_private: boolean }>(
+        a,
+        'get_profile',
+        { p_id: aid },
+      );
+      assert.equal(updated.avatar_id, avatar);
+      assert.equal(updated.display_name, 'A');
+      assert.equal(updated.is_private, true);
+      const avatarPreview = await invokeMedia(b, { body: { action: 'sign', id: avatar } });
+      assert.ifError(avatarPreview.error);
+      assert.deepEqual(Buffer.from(await (await fetch(avatarPreview.data.url)).arrayBuffer()), png);
+      await assert.rejects(
+        call(b, 'update_avatar', { p_avatar: avatar }),
+        (error: unknown) =>
+          !!error &&
+          typeof error === 'object' &&
+          'message' in error &&
+          error.message === 'Invalid avatar',
+      );
       const post = randomUUID(),
         postMedia = await upload('post');
       await call(a, 'publish', {

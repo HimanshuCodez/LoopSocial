@@ -17,7 +17,7 @@ const config: ExpoConfig = {
   owner: 'himanshu55',
   slug: 'loopsocial',
   scheme: 'loopsocial',
-  version: '1.0.4',
+  version: '1.0.5',
   orientation: 'portrait',
   userInterfaceStyle: 'automatic',
   icon: './assets/icon.png',
@@ -59,7 +59,7 @@ const config: ExpoConfig = {
     ['expo-video', { supportsBackgroundPlayback: false }],
     [
       'expo-notifications',
-      { color: '#163F36', defaultChannel: 'activity', icon: './assets/notification-icon.png' },
+      { color: '#6D3BEB', defaultChannel: 'activity', icon: './assets/notification-icon.png' },
     ],
     './plugins/with-app-label.js',
   ],

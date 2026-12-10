@@ -34,7 +34,7 @@ const Context = createContext<{
   online: true,
   colors: brand.light,
   dark: false,
-  theme: 'system',
+  theme: 'light',
   setTheme: () => {},
 });
 export const useApp = () => useContext(Context);
@@ -43,12 +43,12 @@ export function AppProvider({ children }: PropsWithChildren) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(configured);
   const [online, setOnline] = useState(true);
-  const [theme, changeTheme] = useState<ThemeMode>('system');
+  const [theme, changeTheme] = useState<ThemeMode>('light');
   const system = useColorScheme();
   const dark = theme === 'dark' || (theme === 'system' && system === 'dark');
   useEffect(() => {
     void AsyncStorage.getItem('theme').then((value) => {
-      if (value === 'light' || value === 'dark') changeTheme(value);
+      if (value === 'light' || value === 'dark' || value === 'system') changeTheme(value);
     });
     if (!configured) return;
     void supabase.auth
