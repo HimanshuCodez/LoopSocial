@@ -2,7 +2,9 @@
 
 The application API is deployed at [loopsocial-api.onrender.com](https://loopsocial-api.onrender.com/health), with hosted Supabase data services and Firebase email verification. The `friends` EAS profile uses public HTTPS endpoints. It includes Gmail navigation and verification checks when returning to the app. See [the Render deployment guide](docs/RENDER.md) for the deployment setup. Older APKs through version 1.0.1 target the local backend; use version 1.0.2 for the hosted release.
 
-Download the hosted Android release: [LoopSocial.apk](https://loopsocial-api.onrender.com/downloads/LoopSocial.apk), version 1.0.4 (build 6). Install it, create or sign into your Firebase account, complete email verification, and allow notifications. The computer and local Supabase containers are no longer required. APK SHA-256: `0a2c753a781058bbdb4f742406c2c0ff7638d417cecf19ac934b18746f838a29`.
+Download the hosted Android release: [LoopSocial.apk](https://loopsocial-api.onrender.com/downloads/LoopSocial.apk), version 1.0.5 (build 7). Install it, create or sign into your Firebase account, complete email verification, and allow notifications. The computer and local Supabase containers are no longer required. APK SHA-256: `3789d040f4b7b6a92336c8b4b6bba2a2c04524d5bff5489325a780e56bdc5993`.
+
+This release includes the brighter violet/pink theme, safe-area spacing for bottom navigation, Reels playback and video-feed fixes, and profile-photo cropping, immediate preview and automatic saving with a success confirmation.
 
 Photo and video previews and feed posts adapt to the media's proportions. Carousels resize for the current photo, and shared media fits within Story, Reel, chat and grid layouts without cropping.
 
@@ -18,7 +20,7 @@ Run `npm run functions:serve` alongside local Supabase. The APK still needs the 
 
 Account deletion removes stored media, the Firebase credential account, and the Supabase data account. Sign in again first if Firebase requires recent credentials. Firebase password resets do not revoke existing Supabase data sessions automatically.
 
-A native social app for Android and iOS built with Expo SDK 58, React Native, strict TypeScript, Expo Router, Supabase and TanStack Query. The app uses a forest-green, cream and lime palette, an original loop mark, light/dark themes, private media and real backend operations. It has no fake feed or simulated chat service.
+A native social app for Android and iOS built with Expo SDK 58, React Native, strict TypeScript, Expo Router, Supabase and TanStack Query. The app uses violet/pink gradients and peach accents, an original loop mark, light/dark themes, private media and real backend operations. It has no fake feed or simulated chat service.
 
 ## Run locally
 
